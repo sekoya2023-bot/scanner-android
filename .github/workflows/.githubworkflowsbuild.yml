@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extraire le projet
-        run: base64 -d src.b64 | tar xz
+        run: |
+          base64 -d src.b64 | tar xz
+          if [ -d overlay ]; then cp -rv overlay/. .; fi
 
       - uses: actions/setup-java@v4
         with:
