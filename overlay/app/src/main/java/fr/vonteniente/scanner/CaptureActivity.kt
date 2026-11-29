@@ -262,6 +262,7 @@ class CaptureActivity : AppCompatActivity() {
 
     /** Fil de traitement : redresse la photo, note ses zones, décide de la suite. */
     private fun process(bytes: ByteArray, rot: Int, analysisQuad: Array<Point>, aw: Int) {
+        saveRaw(bytes)
         val bgr = Imgcodecs.imdecode(MatOfByte(*bytes), Imgcodecs.IMREAD_COLOR or Imgcodecs.IMREAD_IGNORE_ORIENTATION)
         val rotated = rotate(bgr, rot)
         val rgb = Mat(); Imgproc.cvtColor(rotated, rgb, Imgproc.COLOR_BGR2RGB); rotated.release()
@@ -303,6 +304,21 @@ class CaptureActivity : AppCompatActivity() {
             if (shots == 1) hint("Tournez doucement autour de la feuille", guidance())
             busy.set(false)
         }
+    }
+
+    /** Garde la photo brute (Téléchargements/Scanner/Photos brutes) pour régler l'appli sur de vrais cas. */
+    private fun saveRaw(bytes: ByteArray) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return
+        try {
+            val name = "brute_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss_SSS", java.util.Locale.FRANCE).format(java.util.Date()) + ".jpg"
+            val values = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.Downloads.MIME_TYPE, "image/jpeg")
+                put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Scanner/Photos brutes")
+            }
+            val uri = contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return
+            contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+        } catch (e: Exception) { }
     }
 
     /** Fil de traitement : assemble les photos, enregistre la page, affiche le résultat. */
