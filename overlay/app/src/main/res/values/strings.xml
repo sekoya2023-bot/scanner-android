@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scanner</string>
+    <string name="scan">Scanner un document</string>
+    <string name="empty_title">Aucun document pour l\'instant</string>
+    <string name="empty_body">Touchez « Scanner un document ». La feuille est repérée en direct et la photo se prend toute seule. S\'il reste une ombre ou un reflet, l\'appli vous demande de tourner autour de la feuille, puis valide la page d\'elle-même.</string>
+    <string name="google_scan">Ou utiliser le scanner Google ›</string>
+    <string name="shadows">Supprimer les ombres</string>
+    <string name="straighten">Redresser les lignes courbées</string>
+    <string name="open">Ouvrir</string>
+    <string name="share">Partager</string>
+    <string name="rename">Renommer</string>
+    <string name="save_downloads">Enregistrer dans Téléchargements</string>
+    <string name="delete">Supprimer</string>
+    <string name="cancel">Annuler</string>
+    <string name="ok">OK</string>
+    <string name="saved_downloads">Enregistré dans Téléchargements/Scanner</string>
+    <string name="deleted">Document supprimé</string>
+    <string name="undo">Annuler</string>
+    <string name="scanner_error">Le scanner n\'a pas pu démarrer. Vérifiez que les services Google Play sont à jour.</string>
+    <string name="no_viewer">Aucune appli pour lire les PDF. Installez Google Drive ou Adobe Acrobat.</string>
+</resources>
