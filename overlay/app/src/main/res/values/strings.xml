@@ -3,8 +3,8 @@
     <string name="app_name">Scanner</string>
     <string name="scan">Scanner un document</string>
     <string name="empty_title">Aucun document pour l\'instant</string>
-    <string name="empty_body">Touchez « Scanner un document ». La feuille est repérée en direct et la photo se prend toute seule. S\'il reste une ombre ou un reflet, l\'appli vous demande de tourner autour de la feuille, puis valide la page d\'elle-même.</string>
-    <string name="google_scan">Ou utiliser le scanner Google ›</string>
+    <string name="empty_body">Touchez « Scanner un document ». Le scanner repère la feuille et la recadre ; l\'appli retire ensuite les ombres et redresse les lignes.</string>
+    <string name="google_scan">Mode guidé (expérimental) ›</string>
     <string name="shadows">Supprimer les ombres</string>
     <string name="straighten">Redresser les lignes courbées</string>
     <string name="open">Ouvrir</string>
