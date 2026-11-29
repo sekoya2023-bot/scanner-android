@@ -139,62 +139,119 @@ object DocVision {
 
     // ---------- assemblage ----------
 
-    /** Recale [img] sur [ref] (même taille) par points remarquables ; renvoie [img] tel quel si échec. */
-    fun align(ref: Mat, img: Mat): Mat {
+    /**
+     * Contour plausible pour une feuille : coins distincts, convexe, côtés pas trop courts,
+     * angles proches de l'équerre, proportions de page.
+     */
+    fun plausible(q: Array<Point>?, w: Int, h: Int): Boolean {
+        if (q == null || q.size != 4) return false
+        val minSide = min(w, h) * 0.25
+        for (i in 0 until 4) {
+            val a = q[i]; val b = q[(i + 1) % 4]; val c = q[(i + 3) % 4]
+            val l1 = hypot(b.x - a.x, b.y - a.y); val l2 = hypot(c.x - a.x, c.y - a.y)
+            if (l1 < minSide || l2 < minSide) return false
+            val cos = ((b.x - a.x) * (c.x - a.x) + (b.y - a.y) * (c.y - a.y)) / (l1 * l2)
+            if (kotlin.math.abs(cos) > 0.6) return false          // angle hors 53°–127°
+        }
+        if (!Imgproc.isContourConvex(MatOfPoint(*q))) return false
+        val wq = (hypot(q[1].x - q[0].x, q[1].y - q[0].y) + hypot(q[2].x - q[3].x, q[2].y - q[3].y)) / 2
+        val hq = (hypot(q[3].x - q[0].x, q[3].y - q[0].y) + hypot(q[2].x - q[1].x, q[2].y - q[1].y)) / 2
+        val r = wq / hq
+        return r in 0.45..2.2
+    }
+
+    /**
+     * Recale [img] sur [ref] (même taille). Renvoie null si le recalage n'est pas fiable :
+     * la photo est alors écartée plutôt que de déformer la page.
+     */
+    fun align(ref: Mat, img: Mat): Mat? {
         val g1 = Mat(); Imgproc.cvtColor(ref, g1, Imgproc.COLOR_RGB2GRAY)
         val g2 = Mat(); Imgproc.cvtColor(img, g2, Imgproc.COLOR_RGB2GRAY)
         try {
-            val orb = ORB.create(4000)
+            val orb = ORB.create(5000)
             val k1 = MatOfKeyPoint(); val d1 = Mat(); orb.detectAndCompute(g1, Mat(), k1, d1)
             val k2 = MatOfKeyPoint(); val d2 = Mat(); orb.detectAndCompute(g2, Mat(), k2, d2)
-            if (d1.empty() || d2.empty()) return img
-            val matches = MatOfDMatch()
-            DescriptorMatcher.create(DescriptorMatcher.BRUTEFORCE_HAMMING).match(d2, d1, matches)
-            val ms = matches.toArray().sortedBy { it.distance }.take(1500)
-            if (ms.size < 30) return img
+            if (d1.empty() || d2.empty()) return null
+            // appariements sûrs : test du rapport de Lowe
+            val knn = ArrayList<MatOfDMatch>()
+            DescriptorMatcher.create(DescriptorMatcher.BRUTEFORCE_HAMMING).knnMatch(d2, d1, knn, 2)
             val kp1 = k1.toArray(); val kp2 = k2.toArray()
+            val diag = hypot(ref.cols().toDouble(), ref.rows().toDouble())
+            val ms = knn.mapNotNull { m ->
+                val a = m.toArray()
+                if (a.size == 2 && a[0].distance < 0.75f * a[1].distance) a[0] else null
+            }.filter {
+                // les pages sont déjà redressées : un bon appariement bouge peu
+                val p = kp2[it.queryIdx].pt; val q = kp1[it.trainIdx].pt
+                hypot(p.x - q.x, p.y - q.y) < diag * 0.06
+            }
+            if (ms.size < 40) return null
             val src = MatOfPoint2f(*ms.map { kp2[it.queryIdx].pt }.toTypedArray())
             val dst = MatOfPoint2f(*ms.map { kp1[it.trainIdx].pt }.toTypedArray())
-            val hm = Calib3d.findHomography(src, dst, Calib3d.RANSAC, 3.0)
-            if (hm.empty()) return img
+            val mask = Mat()
+            val hm = Calib3d.findHomography(src, dst, Calib3d.RANSAC, 3.0, mask)
+            if (hm.empty()) return null
+            val inliers = Core.countNonZero(mask); mask.release()
+            if (inliers < 30 || inliers < ms.size * 0.3) return null
+            // la transformation doit rester proche de l'identité
+            val W = ref.cols().toDouble(); val H = ref.rows().toDouble()
+            val corners = MatOfPoint2f(Point(0.0, 0.0), Point(W, 0.0), Point(W, H), Point(0.0, H))
+            val moved = MatOfPoint2f(); Core.perspectiveTransform(corners, moved, hm)
+            val c0 = corners.toArray(); val c1 = moved.toArray()
+            if ((0 until 4).any { hypot(c1[it].x - c0[it].x, c1[it].y - c0[it].y) > diag * 0.05 }) return null
             val out = Mat()
-            Imgproc.warpPerspective(img, out, hm, ref.size(), Imgproc.INTER_CUBIC, Core.BORDER_REPLICATE)
+            Imgproc.warpPerspective(img, out, hm, ref.size(), Imgproc.INTER_LINEAR, Core.BORDER_CONSTANT, Scalar(255.0, 255.0, 255.0))
             return out
         } catch (e: Throwable) {
-            return img
+            return null
         } finally { g1.release(); g2.release() }
     }
 
     /**
-     * Assemble les pages (déjà redressées, même taille) : chaque zone vient surtout
-     * de la photo où elle est la mieux éclairée ; raccords adoucis. Ombres retirées.
+     * Assemble les pages (déjà redressées, même taille). La meilleure photo sert de base ;
+     * les autres ne remplacent que les zones où elles sont nettement meilleures,
+     * et seulement si elles se recalent parfaitement. Ombres retirées.
      */
     fun fuse(pages: List<Mat>, notes: List<FloatArray>): Mat {
-        val ref = pages[0]
+        val best = notes.indices.maxByOrNull { notes[it].sum() } ?: 0
+        val ref = pages[best]
         val size = ref.size()
-        val cleaned = pages.mapIndexed { i, p ->
-            val aligned = if (i == 0) p else align(ref, p)
-            Shadows.removeRgb(aligned)
-        }
-        if (pages.size == 1) return cleaned[0]
-        val acc = Mat.zeros(size, CvType.CV_32FC3)
-        val wsum = Mat.zeros(size, CvType.CV_32F)
-        for (i in cleaned.indices) {
+        val base = Shadows.removeRgb(ref)
+        if (pages.size == 1) return base
+
+        val acc = Mat(); base.convertTo(acc, CvType.CV_32FC3)
+        val baseW = Mat(ROWS, COLS, CvType.CV_32F)
+        baseW.put(0, 0, FloatArray(ROWS * COLS) { Math.pow(notes[best][it].toDouble().coerceAtLeast(0.05), 8.0).toFloat() })
+        val wsumSmall = baseW.clone()
+        val wmapB = Mat(); Imgproc.resize(baseW, wmapB, size, 0.0, 0.0, Imgproc.INTER_LINEAR)
+        val w3b = Mat(); Core.merge(listOf(wmapB, wmapB, wmapB), w3b)
+        Core.multiply(acc, w3b, acc); w3b.release()
+        val wsum = wmapB
+        base.release(); baseW.release(); wsumSmall.release()
+
+        for (i in pages.indices) {
+            if (i == best) continue
+            val aligned = align(ref, pages[i]) ?: continue
+            val clean = Shadows.removeRgb(aligned); aligned.release()
+            // n'utilise que les zones où cette photo est vraiment meilleure
             val grid = Mat(ROWS, COLS, CvType.CV_32F)
-            grid.put(0, 0, FloatArray(ROWS * COLS) { Math.pow(notes[i][it].toDouble().coerceAtLeast(0.05), 8.0).toFloat() })
+            grid.put(0, 0, FloatArray(ROWS * COLS) {
+                val n = notes[i][it]
+                if (n > notes[best][it] + 0.05f) Math.pow(n.toDouble(), 8.0).toFloat() else 0f
+            })
+            if (Core.countNonZero(grid) == 0) { grid.release(); clean.release(); continue }
             val wmap = Mat(); Imgproc.resize(grid, wmap, size, 0.0, 0.0, Imgproc.INTER_LINEAR); grid.release()
-            Core.add(wmap, Scalar(1e-6), wmap)
-            val img32 = Mat(); cleaned[i].convertTo(img32, CvType.CV_32FC3)
+            val img32 = Mat(); clean.convertTo(img32, CvType.CV_32FC3); clean.release()
             val w3 = Mat(); Core.merge(listOf(wmap, wmap, wmap), w3)
             Core.multiply(img32, w3, img32)
             Core.add(acc, img32, acc); Core.add(wsum, wmap, wsum)
             img32.release(); w3.release(); wmap.release()
         }
+        Core.add(wsum, Scalar(1e-6), wsum)
         val ws3 = Mat(); Core.merge(listOf(wsum, wsum, wsum), ws3)
         Core.divide(acc, ws3, acc)
         val out = Mat(); acc.convertTo(out, CvType.CV_8UC3)
         acc.release(); ws3.release(); wsum.release()
-        cleaned.forEach { it.release() }
         return out
     }
 }
