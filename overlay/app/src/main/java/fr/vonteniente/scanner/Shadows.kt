@@ -38,9 +38,20 @@ object Shadows {
         return bmp
     }
 
-    /** Image RGB 8 bits -> image RGB 8 bits sans ombre, papier blanc. */
+    /**
+     * Image RGB 8 bits -> image RGB 8 bits sans ombre, papier blanc.
+     * Ne corrige que si c'est utile : une page déjà uniformément éclairée et blanche
+     * (cas fréquent en sortie du scanner Google) est rendue telle quelle, pour ne pas
+     * durcir ni épaissir le texte.
+     */
     fun removeRgb(rgb: Mat): Mat {
         val p = paper(rgb)
+        val (uneven, median) = lighting(p)
+        if (uneven < 0.12) {
+            if (median > 235) { p.release(); return rgb.clone() }       // déjà propre
+            // éclairage uniforme mais papier grisé : simple remise au blanc globale
+            val m = Core.mean(p); p.setTo(m)
+        }
         Core.max(p, Scalar(8.0, 8.0, 8.0), p)
         val img32 = Mat(); rgb.convertTo(img32, CvType.CV_32FC3)
         val ratio = Mat(); Core.divide(img32, p, ratio)          // 1 = papier
@@ -49,8 +60,9 @@ object Shadows {
         val out = Mat(); ratio.convertTo(out, CvType.CV_8UC3, 200.0); ratio.release()
         val lut = Mat(1, 256, CvType.CV_8U)
         lut.put(0, 0, ByteArray(256) { v ->
-            val x = ((v / 200.0 - 0.06) / (0.90 - 0.06)).coerceIn(0.0, 1.0)
-            (255.0 * x.pow(1.35) + 0.5).toInt().toByte()
+            // courbe douce : garde l'anticrénelage des lettres
+            val x = ((v / 200.0 - 0.03) / (0.92 - 0.03)).coerceIn(0.0, 1.0)
+            (255.0 * x.pow(1.15) + 0.5).toInt().toByte()
         })
         Core.LUT(out, lut, out); lut.release()
         return out
@@ -118,6 +130,20 @@ object Shadows {
         val full = Mat(); Imgproc.resize(pSmall, full, Size(w.toDouble(), h.toDouble()), 0.0, 0.0, Imgproc.INTER_LINEAR)
         pSmall.release()
         return full
+    }
+
+    /**
+     * Uniformité de l'éclairage : (écart entre papier le plus clair et le plus sombre) / plus clair,
+     * et luminosité médiane du papier.
+     */
+    private fun lighting(p: Mat): Pair<Double, Double> {
+        val small = Mat()
+        Imgproc.resize(p, small, Size(160.0, 160.0 * p.rows() / p.cols()), 0.0, 0.0, Imgproc.INTER_AREA)
+        val s8 = Mat(); small.convertTo(s8, CvType.CV_8UC3); small.release()
+        val g = Mat(); Imgproc.cvtColor(s8, g, Imgproc.COLOR_RGB2GRAY); s8.release()
+        val lo = percentile(g, 0.02); val mid = percentile(g, 0.50); val hi = percentile(g, 0.98)
+        g.release()
+        return Pair((hi - lo) / max(hi, 1.0), mid)
     }
 
     /** Flou gaussien large calculé à résolution réduite (même résultat, bien plus rapide). */

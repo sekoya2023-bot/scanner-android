@@ -137,6 +137,8 @@ object Dewarp {
         val spans = textSpans(gray)
         gray.release()
         if (spans.size < 4) return Result.NoText
+        // lignes déjà droites (cas courant : le scanner Google a déjà aplati la page) -> on ne touche à rien
+        if (!curved(spans)) return Result.Flat
 
         val sc = max(w, h) / 2.0
         val pw = w / sc; val ph = h / sc
@@ -237,6 +239,30 @@ object Dewarp {
         Imgproc.remap(img, out, fullX, fullY, Imgproc.INTER_CUBIC, Core.BORDER_REPLICATE)
         fullX.release(); fullY.release()
         return Result.Done(out)
+    }
+
+    /**
+     * Vrai si la page est réellement courbée : au moins 20 % des lignes ont une flèche
+     * (écart d'une parabole à sa corde) de plus de 4 px dans l'image de travail.
+     * Pages plates mesurées : flèche typique < 2 px ; page gondolée : 5 à 15 px.
+     */
+    private fun curved(spans: List<Array<DoubleArray>>): Boolean {
+        var n = 0; var bent = 0
+        for (s in spans) {
+            if (s.size < 8) continue
+            val lo = s.minOf { it[0] }; val hi = s.maxOf { it[0] }
+            val xm = (lo + hi) / 2; val hw = max(1.0, (hi - lo) / 2)
+            val m = Array(3) { DoubleArray(3) }; val b = DoubleArray(3)
+            for (p in s) {
+                val t = (p[0] - xm) / hw
+                val pw = doubleArrayOf(t * t, t, 1.0)
+                for (r in 0..2) { for (c in 0..2) m[r][c] += pw[r] * pw[c]; b[r] += pw[r] * p[1] }
+            }
+            val coef = solve(m, b) ?: continue
+            n++
+            if (abs(coef[0]) > 4.0) bent++
+        }
+        return n > 0 && bent >= 0.2 * n
     }
 
     private fun median(v: List<Double>): Double {
