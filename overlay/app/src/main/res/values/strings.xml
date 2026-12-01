@@ -1,16 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Scanner</string>
+    <string name="language">Langue</string>
+    <string name="hello_day">Bonjour</string>
+    <string name="hello_evening">Bonsoir</string>
     <string name="headline">Prêt à scanner ?</string>
     <string name="scan">Scanner un document</string>
     <string name="scan_hint">Touche pour scanner</string>
     <string name="scan_busy">On nettoie tes pages…</string>
+    <string name="making_pdf">Création du PDF…</string>
+    <string name="page_progress">Page %1$d sur %2$d…</string>
     <string name="my_scans">Mes scans</string>
     <string name="empty_title">Rien ici pour l\'instant</string>
     <string name="empty_body">Factures, cours, contrats : vise la feuille, l\'appli recadre, efface les ombres et redresse les lignes.</string>
     <string name="google_scan">Mode guidé ›</string>
     <string name="shadows">Zéro ombre</string>
     <string name="straighten">Lignes droites</string>
+    <string name="options">Options</string>
+    <plurals name="docs">
+        <item quantity="one">%d doc</item>
+        <item quantity="other">%d docs</item>
+    </plurals>
+    <plurals name="pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string-array name="cheers">
+        <item>Et hop, c\'est rangé</item>
+        <item>Nickel</item>
+        <item>Propre</item>
+        <item>Dans la boîte</item>
+        <item>Impeccable</item>
+    </string-array>
+    <string name="copy_downloads">%1$s · copie dans Téléchargements/Scanner</string>
     <string name="open">Ouvrir</string>
     <string name="share">Partager</string>
     <string name="rename">Renommer</string>
@@ -23,4 +45,43 @@
     <string name="undo">Annuler</string>
     <string name="scanner_error">Le scanner n\'a pas pu démarrer. Vérifie que les services Google Play sont à jour.</string>
     <string name="no_viewer">Aucune appli pour lire les PDF. Installe Google Drive ou Adobe Acrobat.</string>
+
+    <!-- mode guidé -->
+    <string name="cap_frame">Cadrez la feuille entière</string>
+    <string name="cap_close">Fermer</string>
+    <string name="cap_validate">Valider</string>
+    <string name="cap_retake">Reprendre</string>
+    <string name="cap_next">Page suivante</string>
+    <string name="cap_finish">Terminer</string>
+    <string name="cap_allow_camera">Autorisez l\'appareil photo pour scanner</string>
+    <string name="cap_no_sheet">Aucune feuille détectée</string>
+    <string name="cap_no_sheet_sub">Cadrez la feuille entière sur un fond plus sombre</string>
+    <string name="cap_keep_in">Gardez la feuille dans le cadre</string>
+    <string name="cap_photo">Photo…</string>
+    <string name="cap_hold">Ne bougez plus…</string>
+    <string name="cap_hold_short">Ne bougez plus</string>
+    <string name="cap_auto">La photo se prend toute seule</string>
+    <string name="cap_turn">Tournez doucement autour de la feuille</string>
+    <string name="cap_all_good">Toutes les zones sont bonnes</string>
+    <string name="pos_top">en haut</string>
+    <string name="pos_bottom">en bas</string>
+    <string name="pos_middle">au milieu</string>
+    <string name="pos_left">" à gauche"</string>
+    <string name="pos_right">" à droite"</string>
+    <string name="cap_guidance">Ombre ou reflet %1$s · zones réussies %2$d/%3$d · photo %4$d/%5$d</string>
+    <string name="cap_failed">La photo a échoué</string>
+    <string name="cap_retry">Réessayez</string>
+    <string name="cap_bad_sheet">Feuille mal repérée</string>
+    <string name="cap_bad_sheet_sub">Cadrez toute la feuille, fond contrasté</string>
+    <string name="cap_assembling">Assemblage de la page…</string>
+    <plurals name="cap_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="cap_page_done">Page %d validée</string>
+    <string name="cap_merged">%d photos assemblées : ombres et reflets remplacés</string>
+    <string name="cap_single">Éclairage uniforme dès la 1re photo</string>
+    <string name="cap_merge_failed">L\'assemblage a échoué</string>
+    <string name="cap_redo">Reprenez la page</string>
+    <string name="cap_page_n">Page %d</string>
 </resources>

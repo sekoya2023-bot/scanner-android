@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ስካነር</string>
+    <string name="language">ቋንቋ</string>
+    <string name="hello_day">ሰላም</string>
+    <string name="hello_evening">እንደምን አመሹ</string>
+    <string name="headline">ለመቃኘት ዝግጁ ነዎት?</string>
+    <string name="scan">ሰነድ ይቃኙ</string>
+    <string name="scan_hint">ለመቃኘት ይንኩ</string>
+    <string name="scan_busy">ገጾችዎን በማጽዳት ላይ…</string>
+    <string name="making_pdf">PDF በመፍጠር ላይ…</string>
+    <string name="page_progress">ገጽ %1$d ከ%2$d…</string>
+    <string name="my_scans">የእኔ ቅኝቶች</string>
+    <string name="empty_title">እስካሁን ምንም የለም</string>
+    <string name="empty_body">ደረሰኞች፣ ማስታወሻዎች፣ ውሎች፦ ካሜራውን ወደ ወረቀቱ ያቅኑ። መተግበሪያው ይከረክማል፣ ጥላዎችን ያስወግዳል፣ መስመሮችንም ያቃናል።</string>
+    <string name="google_scan">የሚመራ ሁነታ ›</string>
+    <string name="shadows">ጥላ ማስወገድ</string>
+    <string name="straighten">ቀጥ ያሉ መስመሮች</string>
+    <string name="options">አማራጮች</string>
+    <plurals name="docs">
+        <item quantity="one">%d ሰነድ</item>
+        <item quantity="other">%d ሰነዶች</item>
+    </plurals>
+    <plurals name="pages">
+        <item quantity="one">%d ገጽ</item>
+        <item quantity="other">%d ገጾች</item>
+    </plurals>
+    <string-array name="cheers">
+        <item>ተጠናቋል</item>
+        <item>በጣም ጥሩ</item>
+        <item>ንጹህ</item>
+        <item>ተቀምጧል</item>
+        <item>ፍጹም</item>
+    </string-array>
+    <string name="copy_downloads">%1$s · ቅጂ በውርዶች/Scanner ውስጥ</string>
+    <string name="open">ክፈት</string>
+    <string name="share">አጋራ</string>
+    <string name="rename">ዳግም ሰይም</string>
+    <string name="save_downloads">ወደ ውርዶች አስቀምጥ</string>
+    <string name="delete">ሰርዝ</string>
+    <string name="cancel">ይቅር</string>
+    <string name="ok">እሺ</string>
+    <string name="saved_downloads">በውርዶች/Scanner ውስጥ ተቀምጧል</string>
+    <string name="deleted">ሰነዱ ተሰርዟል</string>
+    <string name="undo">መልስ</string>
+    <string name="scanner_error">ስካነሩ መጀመር አልቻለም። የGoogle Play አገልግሎቶች መዘመናቸውን ያረጋግጡ።</string>
+    <string name="no_viewer">PDF የሚከፍት መተግበሪያ የለም። Google Drive ወይም Adobe Acrobat ይጫኑ።</string>
+
+    <string name="cap_frame">ሙሉውን ወረቀት በክፈፉ ውስጥ ያስገቡ</string>
+    <string name="cap_close">ዝጋ</string>
+    <string name="cap_validate">አረጋግጥ</string>
+    <string name="cap_retake">እንደገና አንሳ</string>
+    <string name="cap_next">ቀጣይ ገጽ</string>
+    <string name="cap_finish">ጨርስ</string>
+    <string name="cap_allow_camera">ለመቃኘት የካሜራ ፈቃድ ይስጡ</string>
+    <string name="cap_no_sheet">ምንም ወረቀት አልተገኘም</string>
+    <string name="cap_no_sheet_sub">ሙሉውን ወረቀት በጠቆረ ዳራ ላይ ያስገቡ</string>
+    <string name="cap_keep_in">ወረቀቱን በክፈፉ ውስጥ ያቆዩ</string>
+    <string name="cap_photo">ፎቶ በማንሳት ላይ…</string>
+    <string name="cap_hold">አይንቀሳቀሱ…</string>
+    <string name="cap_hold_short">አይንቀሳቀሱ</string>
+    <string name="cap_auto">ፎቶው በራሱ ይነሳል</string>
+    <string name="cap_turn">በወረቀቱ ዙሪያ ቀስ ብለው ይዙሩ</string>
+    <string name="cap_all_good">ሁሉም ክፍሎች ጥሩ ናቸው</string>
+    <string name="pos_top">ከላይ</string>
+    <string name="pos_bottom">ከታች</string>
+    <string name="pos_middle">በመሃል</string>
+    <string name="pos_left">" በግራ"</string>
+    <string name="pos_right">" በቀኝ"</string>
+    <string name="cap_guidance">ጥላ ወይም ነጸብራቅ %1$s · ጥሩ ክፍሎች %2$d/%3$d · ፎቶ %4$d/%5$d</string>
+    <string name="cap_failed">ፎቶው አልተሳካም</string>
+    <string name="cap_retry">እንደገና ይሞክሩ</string>
+    <string name="cap_bad_sheet">ወረቀቱ በግልጽ አልተለየም</string>
+    <string name="cap_bad_sheet_sub">ሙሉውን ወረቀት በተለየ ቀለም ዳራ ላይ ያስገቡ</string>
+    <string name="cap_assembling">ገጹን በማቀናጀት ላይ…</string>
+    <plurals name="cap_photos">
+        <item quantity="one">%d ፎቶ</item>
+        <item quantity="other">%d ፎቶዎች</item>
+    </plurals>
+    <string name="cap_page_done">ገጽ %d ተቀምጧል</string>
+    <string name="cap_merged">%d ፎቶዎች ተቀናጅተዋል፦ ጥላዎችና ነጸብራቆች ተተክተዋል</string>
+    <string name="cap_single">ከመጀመሪያው ፎቶ ጀምሮ እኩል ብርሃን</string>
+    <string name="cap_merge_failed">ማቀናጀቱ አልተሳካም</string>
+    <string name="cap_redo">ገጹን እንደገና ያንሱ</string>
+    <string name="cap_page_n">ገጽ %d</string>
+</resources>

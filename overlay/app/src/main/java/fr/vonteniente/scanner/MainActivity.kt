@@ -23,6 +23,8 @@ import android.widget.PopupMenu
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -92,11 +94,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ui.progress.isVisible = true
             ui.scan.isEnabled = false
-            ui.scanLabel.text = if (straighten || shadows) getString(R.string.scan_busy) else "Création du PDF…"
+            ui.scanLabel.text = if (straighten || shadows) getString(R.string.scan_busy) else getString(R.string.making_pdf)
             val (file, inDownloads) = try {
                 withContext(Dispatchers.Default) {
                     val f = store.savePages(pages, straighten, shadows) { i ->
-                        if (pages.size > 1) runOnUiThread { ui.scanLabel.text = "Page ${i + 1} sur ${pages.size}…" }
+                        if (pages.size > 1) runOnUiThread { ui.scanLabel.text = getString(R.string.page_progress, i + 1, pages.size) }
                     }
                     cleanup()
                     f to store.saveToDownloads(f)
@@ -108,8 +110,8 @@ class MainActivity : AppCompatActivity() {
             }
             refresh()
             celebrate()
-            val cheer = listOf("Et hop, c'est rangé", "Nickel", "Propre", "Dans la boîte", "Impeccable").random()
-            val msg = if (inDownloads) "$cheer · copie dans Téléchargements/Scanner" else cheer
+            val cheer = resources.getStringArray(R.array.cheers).random()
+            val msg = if (inDownloads) getString(R.string.copy_downloads, cheer) else cheer
             Snackbar.make(ui.root, msg, Snackbar.LENGTH_LONG)
                 .setAction(R.string.open) { open(file) }
                 .setAnchorView(ui.scan)
@@ -126,7 +128,9 @@ class MainActivity : AppCompatActivity() {
         ui.list.layoutManager = GridLayoutManager(this, 2)
         ui.list.adapter = adapter
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        ui.hello.text = if (hour in 5..17) "Bonjour" else "Bonsoir"
+        ui.hello.setText(if (hour in 5..17) R.string.hello_day else R.string.hello_evening)
+        ui.lang.text = currentLang().uppercase()
+        ui.lang.setOnClickListener { pickLanguage() }
         ui.scan.setOnClickListener { v ->
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction {
@@ -161,6 +165,26 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val languages = listOf("fr" to "Français", "en" to "English", "am" to "አማርኛ")
+
+    /** Langue affichée : celle choisie dans l'appli, sinon celle du téléphone (français par défaut). */
+    private fun currentLang(): String {
+        val chosen = AppCompatDelegate.getApplicationLocales()
+        val tag = if (!chosen.isEmpty) chosen[0]?.language else resources.configuration.locales[0].language
+        return languages.firstOrNull { it.first == tag }?.first ?: "fr"
+    }
+
+    private fun pickLanguage() {
+        val cur = languages.indexOfFirst { it.first == currentLang() }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.language)
+            .setSingleChoiceItems(languages.map { it.second }.toTypedArray(), cur) { d, i ->
+                d.dismiss()
+                if (i != cur) AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languages[i].first))
+            }
+            .show()
+    }
+
     private fun celebrate() {
         ui.confetti.burst()
         val fx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
@@ -185,11 +209,7 @@ class MainActivity : AppCompatActivity() {
             adapter.submit(scans)
             ui.empty.isVisible = scans.isEmpty()
             val n = scans.size
-            ui.count.text = when (n) {
-                0 -> "0 doc"
-                1 -> "1 doc"
-                else -> "$n docs"
-            }
+            ui.count.text = resources.getQuantityString(R.plurals.docs, n, n)
         }
     }
 
@@ -296,7 +316,7 @@ class MainActivity : AppCompatActivity() {
             val ctx = h.itemView.context
             h.b.name.text = scan.name
             val date = Date(scan.file.lastModified())
-            val pages = if (scan.pages > 1) "${scan.pages} pages" else "1 page"
+            val pages = ctx.resources.getQuantityString(R.plurals.pages, scan.pages, scan.pages)
             h.b.details.text = "$pages · ${DateFormat.getMediumDateFormat(ctx).format(date)}"
             h.b.details.contentDescription = h.b.details.text.toString() + ", " + Formatter.formatShortFileSize(ctx, scan.file.length())
             h.itemView.setOnClickListener { open(scan.file) }

@@ -78,7 +78,7 @@ class CaptureActivity : AppCompatActivity() {
     private val saved = ArrayList<String>()
 
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) startCamera() else { hint("Autorisez l'appareil photo pour scanner", ""); }
+        if (ok) startCamera() else { hint(getString(R.string.cap_allow_camera), ""); }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,7 +97,7 @@ class CaptureActivity : AppCompatActivity() {
         }
         ui.shutter.setOnClickListener {
             val q = lastQuad
-            if (q == null) hint("Aucune feuille détectée", "Cadrez la feuille entière sur un fond plus sombre")
+            if (q == null) hint(getString(R.string.cap_no_sheet), getString(R.string.cap_no_sheet_sub))
             else if (!busy.get()) shoot(q)
         }
         ui.validate.setOnClickListener {
@@ -190,7 +190,7 @@ class CaptureActivity : AppCompatActivity() {
         ui.overlay.quad = q?.let { toView(it, w, h) }
         if (q == null) {
             stable = 0; ui.overlay.ready = false
-            if (!busy.get()) hint(if (shots == 0) "Cadrez la feuille entière" else "Gardez la feuille dans le cadre", guidance())
+            if (!busy.get()) hint(getString(if (shots == 0) R.string.cap_frame else R.string.cap_keep_in), guidance())
             return
         }
         val p = prevQuad; prevQuad = q
@@ -205,9 +205,9 @@ class CaptureActivity : AppCompatActivity() {
             lastShotQuad = q
             shoot(q)
         } else if (shots == 0) {
-            hint(if (ready) "Photo…" else "Ne bougez plus…", "La photo se prend toute seule")
+            hint(getString(if (ready) R.string.cap_photo else R.string.cap_hold), getString(R.string.cap_auto))
         } else {
-            hint(if (newView) "Ne bougez plus…" else "Tournez doucement autour de la feuille", guidance())
+            hint(getString(if (newView) R.string.cap_hold else R.string.cap_turn), guidance())
         }
     }
 
@@ -222,11 +222,11 @@ class CaptureActivity : AppCompatActivity() {
         val cov = coverage ?: return ""
         val bad = cov.indices.filter { cov[it] < DocVision.GOOD }
         val good = cov.size - bad.size
-        if (bad.isEmpty()) return "Toutes les zones sont bonnes"
+        if (bad.isEmpty()) return getString(R.string.cap_all_good)
         val r = bad.map { it / DocVision.COLS }.average(); val c = bad.map { it % DocVision.COLS }.average()
-        val vert = when { r < DocVision.ROWS / 3.0 -> "en haut"; r > DocVision.ROWS * 2 / 3.0 -> "en bas"; else -> "au milieu" }
-        val hor = when { c < DocVision.COLS / 3.0 -> " à gauche"; c > DocVision.COLS * 2 / 3.0 -> " à droite"; else -> "" }
-        return "Ombre ou reflet $vert$hor · zones réussies $good/${cov.size} · photo $shots/$MAX_SHOTS"
+        val vert = getString(when { r < DocVision.ROWS / 3.0 -> R.string.pos_top; r > DocVision.ROWS * 2 / 3.0 -> R.string.pos_bottom; else -> R.string.pos_middle })
+        val hor = when { c < DocVision.COLS / 3.0 -> getString(R.string.pos_left); c > DocVision.COLS * 2 / 3.0 -> getString(R.string.pos_right); else -> "" }
+        return getString(R.string.cap_guidance, vert + hor, good, cov.size, shots, MAX_SHOTS)
     }
 
     private fun hint(main: String, sub: String) = runOnUiThread {
@@ -238,7 +238,7 @@ class CaptureActivity : AppCompatActivity() {
     private fun shoot(q: Array<Point>) {
         val cap = capture ?: return
         if (!busy.compareAndSet(false, true)) return
-        hint("Photo…", "Ne bougez plus")
+        hint(getString(R.string.cap_photo), getString(R.string.cap_hold_short))
         val aw = analysisW
         cap.takePicture(procExec, object : ImageCapture.OnImageCapturedCallback() {
             override fun onCaptureSuccess(image: ImageProxy) {
@@ -250,12 +250,12 @@ class CaptureActivity : AppCompatActivity() {
                     process(bytes, rot, q, aw)
                 } catch (e: Throwable) {
                     busy.set(false)
-                    hint("La photo a échoué", "Réessayez")
+                    hint(getString(R.string.cap_failed), getString(R.string.cap_retry))
                 }
             }
             override fun onError(exc: ImageCaptureException) {
                 busy.set(false)
-                hint("La photo a échoué", "Réessayez")
+                hint(getString(R.string.cap_failed), getString(R.string.cap_retry))
             }
         })
     }
@@ -283,7 +283,7 @@ class CaptureActivity : AppCompatActivity() {
         }
         if (quad == null) {
             rgb.release()
-            hint("Feuille mal repérée", "Cadrez toute la feuille, fond contrasté")
+            hint(getString(R.string.cap_bad_sheet), getString(R.string.cap_bad_sheet_sub))
             busy.set(false)
             return
         }
@@ -301,7 +301,7 @@ class CaptureActivity : AppCompatActivity() {
         if (cov.all { it >= DocVision.GOOD } || shots >= MAX_SHOTS) {
             finishPage()
         } else {
-            if (shots == 1) hint("Tournez doucement autour de la feuille", guidance())
+            if (shots == 1) hint(getString(R.string.cap_turn), guidance())
             busy.set(false)
         }
     }
@@ -324,7 +324,7 @@ class CaptureActivity : AppCompatActivity() {
     /** Fil de traitement : assemble les photos, enregistre la page, affiche le résultat. */
     private fun finishPage() {
         paused = true
-        hint("Assemblage de la page…", "${pages.size} photo(s)")
+        hint(getString(R.string.cap_assembling), resources.getQuantityString(R.plurals.cap_photos, pages.size, pages.size))
         try {
             val fused = DocVision.fuse(pages, notes)
             val bgr = Mat(); Imgproc.cvtColor(fused, bgr, Imgproc.COLOR_RGB2BGR)
@@ -344,12 +344,12 @@ class CaptureActivity : AppCompatActivity() {
                 ui.result.setImageBitmap(bmp); ui.result.visibility = View.VISIBLE
                 ui.overlay.quad = null; ui.overlay.coverage = null
                 ui.live.visibility = View.GONE; ui.done.visibility = View.VISIBLE
-                ui.hint.text = "Page ${saved.size} validée"
-                ui.sub.text = if (n > 1) "$n photos assemblées : ombres et reflets remplacés" else "Éclairage uniforme dès la 1re photo"
+                ui.hint.text = getString(R.string.cap_page_done, saved.size)
+                ui.sub.text = if (n > 1) getString(R.string.cap_merged, n) else getString(R.string.cap_single)
             }
         } catch (e: Throwable) {
             paused = false
-            hint("L'assemblage a échoué", "Reprenez la page")
+            hint(getString(R.string.cap_merge_failed), getString(R.string.cap_redo))
         } finally {
             pages.forEach { it.release() }; pages.clear(); notes.clear()
             busy.set(false)
@@ -366,7 +366,7 @@ class CaptureActivity : AppCompatActivity() {
         ui.done.visibility = View.GONE; ui.live.visibility = View.VISIBLE
         ui.validate.isEnabled = false
         ui.overlay.coverage = null
-        hint("Cadrez la feuille entière", "Page ${saved.size + 1}")
+        hint(getString(R.string.cap_frame), getString(R.string.cap_page_n, saved.size + 1))
         paused = false
     }
 }

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Scanner</string>
+    <string name="language">Language</string>
+    <string name="hello_day">Hello</string>
+    <string name="hello_evening">Good evening</string>
+    <string name="headline">Ready to scan?</string>
+    <string name="scan">Scan a document</string>
+    <string name="scan_hint">Tap to scan</string>
+    <string name="scan_busy">Cleaning up your pages…</string>
+    <string name="making_pdf">Creating the PDF…</string>
+    <string name="page_progress">Page %1$d of %2$d…</string>
+    <string name="my_scans">My scans</string>
+    <string name="empty_title">Nothing here yet</string>
+    <string name="empty_body">Bills, notes, contracts: aim at the page. The app crops it, removes shadows and straightens the lines.</string>
+    <string name="google_scan">Guided mode ›</string>
+    <string name="shadows">No shadows</string>
+    <string name="straighten">Straight lines</string>
+    <string name="options">Options</string>
+    <plurals name="docs">
+        <item quantity="one">%d doc</item>
+        <item quantity="other">%d docs</item>
+    </plurals>
+    <plurals name="pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <string-array name="cheers">
+        <item>Done and filed</item>
+        <item>Nice</item>
+        <item>Clean</item>
+        <item>In the bag</item>
+        <item>Perfect</item>
+    </string-array>
+    <string name="copy_downloads">%1$s · copy in Downloads/Scanner</string>
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+    <string name="rename">Rename</string>
+    <string name="save_downloads">Save to Downloads</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="saved_downloads">Saved to Downloads/Scanner</string>
+    <string name="deleted">Document deleted</string>
+    <string name="undo">Undo</string>
+    <string name="scanner_error">The scanner couldn\'t start. Make sure Google Play services are up to date.</string>
+    <string name="no_viewer">No app can open PDFs. Install Google Drive or Adobe Acrobat.</string>
+
+    <string name="cap_frame">Fit the whole page in the frame</string>
+    <string name="cap_close">Close</string>
+    <string name="cap_validate">Confirm</string>
+    <string name="cap_retake">Retake</string>
+    <string name="cap_next">Next page</string>
+    <string name="cap_finish">Finish</string>
+    <string name="cap_allow_camera">Allow camera access to scan</string>
+    <string name="cap_no_sheet">No page detected</string>
+    <string name="cap_no_sheet_sub">Frame the whole page on a darker background</string>
+    <string name="cap_keep_in">Keep the page in the frame</string>
+    <string name="cap_photo">Taking photo…</string>
+    <string name="cap_hold">Hold still…</string>
+    <string name="cap_hold_short">Hold still</string>
+    <string name="cap_auto">The photo is taken automatically</string>
+    <string name="cap_turn">Slowly move around the page</string>
+    <string name="cap_all_good">All areas look good</string>
+    <string name="pos_top">at the top</string>
+    <string name="pos_bottom">at the bottom</string>
+    <string name="pos_middle">in the middle</string>
+    <string name="pos_left">" on the left"</string>
+    <string name="pos_right">" on the right"</string>
+    <string name="cap_guidance">Shadow or glare %1$s · good areas %2$d/%3$d · photo %4$d/%5$d</string>
+    <string name="cap_failed">The photo failed</string>
+    <string name="cap_retry">Try again</string>
+    <string name="cap_bad_sheet">Page not clearly detected</string>
+    <string name="cap_bad_sheet_sub">Frame the whole page on a contrasting background</string>
+    <string name="cap_assembling">Assembling the page…</string>
+    <plurals name="cap_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <string name="cap_page_done">Page %d saved</string>
+    <string name="cap_merged">%d photos merged: shadows and glare replaced</string>
+    <string name="cap_single">Even lighting from the first photo</string>
+    <string name="cap_merge_failed">Assembling failed</string>
+    <string name="cap_redo">Retake the page</string>
+    <string name="cap_page_n">Page %d</string>
+</resources>
