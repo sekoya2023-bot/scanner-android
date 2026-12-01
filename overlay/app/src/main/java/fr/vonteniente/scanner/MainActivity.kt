@@ -1,5 +1,8 @@
 package fr.vonteniente.scanner
 
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -8,7 +11,11 @@ import android.os.Bundle
 import android.text.format.DateFormat
 import android.text.format.Formatter
 import android.util.LruCache
+import android.os.Build
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
+import android.view.View
+import android.view.animation.OvershootInterpolator
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -19,7 +26,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.BaseTransientBottomBar
@@ -34,6 +41,7 @@ import org.opencv.android.OpenCVLoader
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Calendar
 import java.util.Date
 
 class MainActivity : AppCompatActivity() {
@@ -84,11 +92,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ui.progress.isVisible = true
             ui.scan.isEnabled = false
-            ui.count.text = if (straighten || shadows) "Nettoyage des pages…" else "Création du PDF…"
+            ui.scanLabel.text = if (straighten || shadows) getString(R.string.scan_busy) else "Création du PDF…"
             val (file, inDownloads) = try {
                 withContext(Dispatchers.Default) {
                     val f = store.savePages(pages, straighten, shadows) { i ->
-                        if (pages.size > 1) runOnUiThread { ui.count.text = "Page ${i + 1} sur ${pages.size}…" }
+                        if (pages.size > 1) runOnUiThread { ui.scanLabel.text = "Page ${i + 1} sur ${pages.size}…" }
                     }
                     cleanup()
                     f to store.saveToDownloads(f)
@@ -96,10 +104,12 @@ class MainActivity : AppCompatActivity() {
             } finally {
                 ui.progress.isVisible = false
                 ui.scan.isEnabled = true
+                ui.scanLabel.setText(R.string.scan_hint)
             }
             refresh()
-            val msg = if (inDownloads) "${file.nameWithoutExtension} · copie dans Téléchargements/Scanner"
-                      else file.nameWithoutExtension
+            celebrate()
+            val cheer = listOf("Et hop, c'est rangé", "Nickel", "Propre", "Dans la boîte", "Impeccable").random()
+            val msg = if (inDownloads) "$cheer · copie dans Téléchargements/Scanner" else cheer
             Snackbar.make(ui.root, msg, Snackbar.LENGTH_LONG)
                 .setAction(R.string.open) { open(file) }
                 .setAnchorView(ui.scan)
@@ -113,14 +123,18 @@ class MainActivity : AppCompatActivity() {
         setContentView(ui.root)
         store = ScanStore(this)
 
-        ui.list.layoutManager = LinearLayoutManager(this)
+        ui.list.layoutManager = GridLayoutManager(this, 2)
         ui.list.adapter = adapter
-        ui.list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 6) ui.scan.shrink() else if (dy < -6) ui.scan.extend()
-            }
-        })
-        ui.scan.setOnClickListener { startScan() }
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        ui.hello.text = if (hour in 5..17) "Bonjour" else "Bonsoir"
+        ui.scan.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            v.animate().scaleX(0.9f).scaleY(0.9f).setDuration(90).withEndAction {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(OvershootInterpolator(3f)).start()
+                startScan()
+            }.start()
+        }
+        startPulse()
         ui.google.setOnClickListener { guidedLauncher.launch(Intent(this, CaptureActivity::class.java)) }
         ui.straighten.isChecked = prefs.getBoolean("redresser", true)
         ui.straighten.setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("redresser", on).apply() }
@@ -128,6 +142,30 @@ class MainActivity : AppCompatActivity() {
         ui.shadows.setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("ombres", on).apply() }
         OpenCVLoader.initLocal()
         refresh()
+    }
+
+    /** Halo qui pulse derrière le bouton : ça donne envie de toucher. */
+    private fun startPulse() {
+        fun anim(target: View, prop: String, vararg v: Float) =
+            ObjectAnimator.ofFloat(target, prop, *v).apply {
+                duration = 1700
+                repeatCount = ValueAnimator.INFINITE
+            }
+        AnimatorSet().apply {
+            playTogether(
+                anim(ui.glow, "scaleX", 0.95f, 1.35f),
+                anim(ui.glow, "scaleY", 0.95f, 1.35f),
+                anim(ui.glow, "alpha", 0.9f, 0f)
+            )
+            start()
+        }
+    }
+
+    private fun celebrate() {
+        ui.confetti.burst()
+        val fx = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) HapticFeedbackConstants.CONFIRM
+                 else HapticFeedbackConstants.LONG_PRESS
+        ui.root.performHapticFeedback(fx)
     }
 
     private fun startScan() {
@@ -148,9 +186,9 @@ class MainActivity : AppCompatActivity() {
             ui.empty.isVisible = scans.isEmpty()
             val n = scans.size
             ui.count.text = when (n) {
-                0 -> "Scannez vos papiers en PDF"
-                1 -> "1 document"
-                else -> "$n documents"
+                0 -> "0 doc"
+                1 -> "1 doc"
+                else -> "$n docs"
             }
         }
     }
@@ -259,8 +297,8 @@ class MainActivity : AppCompatActivity() {
             h.b.name.text = scan.name
             val date = Date(scan.file.lastModified())
             val pages = if (scan.pages > 1) "${scan.pages} pages" else "1 page"
-            h.b.details.text = "$pages · ${DateFormat.getMediumDateFormat(ctx).format(date)} · " +
-                Formatter.formatShortFileSize(ctx, scan.file.length())
+            h.b.details.text = "$pages · ${DateFormat.getMediumDateFormat(ctx).format(date)}"
+            h.b.details.contentDescription = h.b.details.text.toString() + ", " + Formatter.formatShortFileSize(ctx, scan.file.length())
             h.itemView.setOnClickListener { open(scan.file) }
             h.itemView.setOnLongClickListener { showMenu(h.b.more, scan); true }
             h.b.more.setOnClickListener { showMenu(it, scan) }
@@ -271,7 +309,7 @@ class MainActivity : AppCompatActivity() {
             if (cached != null) { h.b.thumb.setImageBitmap(cached); return }
             h.b.thumb.setImageDrawable(null)
             lifecycleScope.launch {
-                val bmp = withContext(Dispatchers.IO) { store.thumbnail(scan.file, 192) } ?: return@launch
+                val bmp = withContext(Dispatchers.IO) { store.thumbnail(scan.file, 420) } ?: return@launch
                 thumbs.put(key, bmp)
                 if (h.b.thumb.tag == key) h.b.thumb.setImageBitmap(bmp)
             }

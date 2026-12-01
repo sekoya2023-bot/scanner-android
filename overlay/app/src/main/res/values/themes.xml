@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- palette -->
+    <color name="bg">#0D0B1A</color>
+    <color name="surface">#191530</color>
+    <color name="surface2">#241E44</color>
+    <color name="violet">#6D3BFF</color>
+    <color name="violet_deep">#5B21E6</color>
+    <color name="pink_hot">#F0357F</color>
+    <color name="ink">#FFFFFF</color>
+    <color name="muted">#A49BC9</color>
+
+    <!-- anciens noms gardés (écran de prise de vue guidée) -->
+    <color name="emerald">#6D3BFF</color>
+    <color name="emerald_dark">#5B21E6</color>
+    <color name="pink">#241E44</color>
+    <color name="pink_ink">#FFFFFF</color>
+    <color name="ic_bg">#5B21E6</color>
+
+    <style name="Theme.Scanner" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/violet</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/violet_deep</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSecondary">@color/pink_hot</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+    <style name="Theme.Scanner.Camera" parent="Theme.Scanner">
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <style name="ShapeThumb" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">14dp</item>
+    </style>
+</resources>

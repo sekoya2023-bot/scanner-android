@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viseur + laser (repris de l'icône), en dégradé -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="64dp" android:height="64dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:strokeWidth="3.4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M6,15V10a4,4 0 0 1 4,-4h5 M33,6h5a4,4 0 0 1 4,4v5 M42,33v5a4,4 0 0 1 -4,4h-5 M15,42h-5a4,4 0 0 1 -4,-4v-5 M4,24H44">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="6" android:startY="6" android:endX="42" android:endY="42"
+                android:startColor="#5B21E6" android:endColor="#F0357F" />
+        </aapt:attr>
+    </path>
+</vector>

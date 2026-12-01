@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Scanner</string>
+    <string name="headline">Prêt à scanner ?</string>
     <string name="scan">Scanner un document</string>
-    <string name="empty_title">Aucun document pour l\'instant</string>
-    <string name="empty_body">Touchez « Scanner un document ». Le scanner repère la feuille et la recadre ; l\'appli retire ensuite les ombres et redresse les lignes.</string>
-    <string name="google_scan">Mode guidé (expérimental) ›</string>
-    <string name="shadows">Supprimer les ombres</string>
-    <string name="straighten">Redresser les lignes courbées</string>
+    <string name="scan_hint">Touche pour scanner</string>
+    <string name="scan_busy">On nettoie tes pages…</string>
+    <string name="my_scans">Mes scans</string>
+    <string name="empty_title">Rien ici pour l\'instant</string>
+    <string name="empty_body">Factures, cours, contrats : vise la feuille, l\'appli recadre, efface les ombres et redresse les lignes.</string>
+    <string name="google_scan">Mode guidé ›</string>
+    <string name="shadows">Zéro ombre</string>
+    <string name="straighten">Lignes droites</string>
     <string name="open">Ouvrir</string>
     <string name="share">Partager</string>
     <string name="rename">Renommer</string>
@@ -17,6 +21,6 @@
     <string name="saved_downloads">Enregistré dans Téléchargements/Scanner</string>
     <string name="deleted">Document supprimé</string>
     <string name="undo">Annuler</string>
-    <string name="scanner_error">Le scanner n\'a pas pu démarrer. Vérifiez que les services Google Play sont à jour.</string>
-    <string name="no_viewer">Aucune appli pour lire les PDF. Installez Google Drive ou Adobe Acrobat.</string>
+    <string name="scanner_error">Le scanner n\'a pas pu démarrer. Vérifie que les services Google Play sont à jour.</string>
+    <string name="no_viewer">Aucune appli pour lire les PDF. Installe Google Drive ou Adobe Acrobat.</string>
 </resources>

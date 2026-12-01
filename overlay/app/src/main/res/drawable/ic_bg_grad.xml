@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fond de l'icône : dégradé émeraude en diagonale -->
+<!-- Fond de l'icône : dégradé violet -> rose -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="315" android:startColor="#16D38F" android:endColor="#035E3F" android:type="linear" />
+    <gradient android:angle="315" android:type="linear" android:startColor="#5B21E6" android:endColor="#F0357F" />
 </shape>
