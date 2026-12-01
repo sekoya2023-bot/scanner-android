@@ -69,7 +69,7 @@
                 android:layout_height="310dp"
                 android:layout_marginTop="22dp"
                 android:background="@drawable/bg_hero"
-                android:clipChildren="false">
+                android:clipToOutline="true">
 
                 <!-- décor : cercles translucides -->
                 <View
