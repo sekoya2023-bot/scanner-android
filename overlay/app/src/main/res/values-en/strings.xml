@@ -83,4 +83,14 @@
     <string name="cap_merge_failed">Assembling failed</string>
     <string name="cap_redo">Retake the page</string>
     <string name="cap_page_n">Page %d</string>
+    <string name="back">Back</string>
+    <string name="open_with">Open with…</string>
+    <string name="add_pages">Add pages</string>
+    <string name="adding_pages">Adding pages…</string>
+    <string name="add_failed">Adding pages failed</string>
+    <string name="multi_hint">Several pages? Tap + after the first photo</string>
+    <plurals name="pages_added">
+        <item quantity="one">%d page added</item>
+        <item quantity="other">%d pages added</item>
+    </plurals>
 </resources>

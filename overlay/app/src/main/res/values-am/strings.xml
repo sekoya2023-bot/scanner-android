@@ -83,4 +83,14 @@
     <string name="cap_merge_failed">ማቀናጀቱ አልተሳካም</string>
     <string name="cap_redo">ገጹን እንደገና ያንሱ</string>
     <string name="cap_page_n">ገጽ %d</string>
+    <string name="back">ተመለስ</string>
+    <string name="open_with">በሌላ መተግበሪያ ክፈት…</string>
+    <string name="add_pages">ገጾችን ጨምር</string>
+    <string name="adding_pages">ገጾችን በመጨመር ላይ…</string>
+    <string name="add_failed">ገጾችን መጨመር አልተሳካም</string>
+    <string name="multi_hint">ብዙ ገጾች? ከመጀመሪያው ፎቶ በኋላ + ን ይንኩ</string>
+    <plurals name="pages_added">
+        <item quantity="one">%d ገጽ ታክሏል</item>
+        <item quantity="other">%d ገጾች ታክለዋል</item>
+    </plurals>
 </resources>

@@ -55,15 +55,7 @@ class MainActivity : AppCompatActivity() {
 
     // Scanner Google : viseur en direct, capture automatique, recadrage,
     // filtres, suppression des ombres, des doigts et des taches.
-    private val scanner by lazy {
-        GmsDocumentScanning.getClient(
-            GmsDocumentScannerOptions.Builder()
-                .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-                .setGalleryImportAllowed(true)
-                .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_JPEG)
-                .build()
-        )
-    }
+    private val scanner by lazy { Scanners.client() }
 
     private val prefs by lazy { getSharedPreferences("reglages", MODE_PRIVATE) }
 
@@ -145,7 +137,11 @@ class MainActivity : AppCompatActivity() {
         ui.shadows.isChecked = prefs.getBoolean("ombres", true)
         ui.shadows.setOnCheckedChangeListener { _, on -> prefs.edit().putBoolean("ombres", on).apply() }
         OpenCVLoader.initLocal()
-        refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh()          // le nombre de pages a pu changer dans le lecteur
     }
 
     /** Halo qui pulse derrière le bouton : ça donne envie de toucher. */
@@ -216,7 +212,14 @@ class MainActivity : AppCompatActivity() {
     private fun uriFor(file: File) =
         FileProvider.getUriForFile(this, "$packageName.files", file)
 
-    private fun open(file: File) {
+    /** Ouvre le lecteur intégré (pages à faire défiler). */
+    private fun open(file: File, addPages: Boolean = false) {
+        startActivity(Intent(this, ViewerActivity::class.java)
+            .putExtra(ViewerActivity.EXTRA_FILE, file.absolutePath)
+            .putExtra(ViewerActivity.EXTRA_ADD, addPages))
+    }
+
+    private fun openExternal(file: File) {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uriFor(file), "application/pdf")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -283,12 +286,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun showMenu(anchor: android.view.View, scan: Scan) {
         PopupMenu(this, anchor).apply {
+            menu.add(0, 5, 0, R.string.add_pages)
             menu.add(0, 1, 0, R.string.share)
             menu.add(0, 2, 1, R.string.rename)
             menu.add(0, 3, 2, R.string.save_downloads)
             menu.add(0, 4, 3, R.string.delete)
             setOnMenuItemClickListener {
                 when (it.itemId) {
+                    5 -> open(scan.file, addPages = true)
                     1 -> share(scan.file)
                     2 -> rename(scan)
                     3 -> saveToDownloads(scan)

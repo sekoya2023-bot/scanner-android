@@ -29,6 +29,10 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Scanner.Camera" />
 
+        <activity
+            android:name=".ViewerActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

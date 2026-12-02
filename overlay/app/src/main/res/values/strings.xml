@@ -84,4 +84,15 @@
     <string name="cap_merge_failed">L\'assemblage a échoué</string>
     <string name="cap_redo">Reprenez la page</string>
     <string name="cap_page_n">Page %d</string>
+    <string name="back">Retour</string>
+    <string name="open_with">Ouvrir avec…</string>
+    <string name="add_pages">Ajouter des pages</string>
+    <string name="adding_pages">Ajout des pages…</string>
+    <string name="add_failed">L\'ajout des pages a échoué</string>
+    <string name="multi_hint">Plusieurs pages ? Touche + après la 1re photo</string>
+    <plurals name="pages_added">
+        <item quantity="one">%d page ajoutée</item>
+        <item quantity="other">%d pages ajoutées</item>
+    </plurals>
+    <string name="page_of" translatable="false">%1$d / %2$d</string>
 </resources>
