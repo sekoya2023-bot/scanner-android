@@ -93,4 +93,5 @@
         <item quantity="one">%d ገጽ ታክሏል</item>
         <item quantity="other">%d ገጾች ታክለዋል</item>
     </plurals>
+    <string name="naming">ስም በመፈለግ ላይ…</string>
 </resources>

@@ -93,4 +93,5 @@
         <item quantity="one">%d page added</item>
         <item quantity="other">%d pages added</item>
     </plurals>
+    <string name="naming">Finding a name…</string>
 </resources>

@@ -56,6 +56,6 @@
         <!-- Télécharge les modèles du scanner dès l'installation -->
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="document_scanner" />
+            android:value="document_scanner,ocr" />
     </application>
 </manifest>

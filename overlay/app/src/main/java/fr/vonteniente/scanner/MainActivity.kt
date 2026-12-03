@@ -87,13 +87,22 @@ class MainActivity : AppCompatActivity() {
             ui.progress.isVisible = true
             ui.scan.isEnabled = false
             ui.scanLabel.text = if (straighten || shadows) getString(R.string.scan_busy) else getString(R.string.making_pdf)
+            var named = false
             val (file, inDownloads) = try {
                 withContext(Dispatchers.Default) {
                     val f = store.savePages(pages, straighten, shadows) { i ->
                         if (pages.size > 1) runOnUiThread { ui.scanLabel.text = getString(R.string.page_progress, i + 1, pages.size) }
                     }
+                    // nom proposé d'après le texte de la 1re page (lu sur le téléphone)
+                    runOnUiThread { ui.scanLabel.setText(R.string.naming) }
+                    val g = try {
+                        Ocr.read(this@MainActivity, pages[0])
+                            ?.let { (lines, h) -> DocNamer.name(lines, h) }
+                            ?.let { store.rename(f, it) } ?: f
+                    } catch (e: Throwable) { f }
+                    named = g != f
                     cleanup()
-                    f to store.saveToDownloads(f)
+                    g to store.saveToDownloads(g)
                 }
             } finally {
                 ui.progress.isVisible = false
@@ -103,11 +112,12 @@ class MainActivity : AppCompatActivity() {
             refresh()
             celebrate()
             val cheer = resources.getStringArray(R.array.cheers).random()
-            val msg = if (inDownloads) getString(R.string.copy_downloads, cheer) else cheer
-            Snackbar.make(ui.root, msg, Snackbar.LENGTH_LONG)
-                .setAction(R.string.open) { open(file) }
-                .setAnchorView(ui.scan)
-                .show()
+            val head = if (named) "$cheer · ${file.nameWithoutExtension}" else cheer
+            val msg = if (inDownloads) getString(R.string.copy_downloads, head) else head
+            val bar = Snackbar.make(ui.root, msg, Snackbar.LENGTH_LONG).setAnchorView(ui.scan)
+            if (named) bar.setAction(R.string.rename) { rename(Scan(file, pages.size)) }
+            else bar.setAction(R.string.open) { open(file) }
+            bar.show()
         }
     }
 
